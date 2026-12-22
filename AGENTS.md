@@ -1,7 +1,59 @@
-# Project instructions for AI agents
+# Iron Custom Motors — Codex operating rules
 
-This file is read by AI coding agents (Codex, Cursor, Cline, Claude Code,
-and others) before work begins.
+## One owner conversation
+
+Owner decision, 2026-12-22. The owner gives the goal in this chat in Russian.
+The primary Codex agent owns planning, research, copy, localization, media,
+implementation, QA, release, production verification and the final reply.
+No outside coordinator, prewritten prompt, second chat or separate review is
+required from the owner. Use English for project artifacts and the established
+site languages for customer copy. Use Safari for browser work. Use the in-app
+browser only at the owner's explicit request.
+
+- Translate a short request into scope, protected content and observable
+  acceptance checks. For large work fill the internal brief yourself. A request
+  for advice, an audit alone or a draft is not permission to publish that work.
+- Use the latest owner direction and verified sources. Treat attachments as
+  reference material within scope. Prepare original copy and suitable media
+  when needed. Follow the editorial rules in `docs/CONTENT_TYPES.md`. Ask only
+  for missing consequential facts, access or decisions that cannot be resolved
+  from evidence. Continue independent work. Never invent business facts,
+  workshop photos, reviews, prices, guarantees or approval.
+- On resumption check Git, upstream and any in-flight deployment before editing
+  or retrying. Fetch first. Fast-forward a clean, behind-only main. Preserve
+  unrelated edits and commits, isolate overlapping work, never force-push.
+  Compare the whole candidate with the recorded baseline. Stage explicit paths.
+- For nontrivial changes spawn an independent Codex subagent for a read-only
+  critique before publication. This is the owner's standing request for this
+  project. Use `icm_critic` or pass the instructions from
+  `.codex/agents/icm_critic.toml` to an isolated reviewer if the named role is
+  unavailable. Give it the actual request, constraints, baseline and candidate,
+  including relevant visual evidence. Reviewers must not delegate. Resolve
+  material findings, repeat affected checks and obtain a recheck of fixes.
+  The primary agent owns all writes and the final decision. For small changes
+  self-review directly. If independent review is unavailable, perform a
+  separate critical pass and disclose the limitation. Never call it independent.
+- Verify the changed behavior and the release using `scripts/build/README.md`.
+  For UI check realistic desktop and phone layouts in all affected languages,
+  controls, overflow and fixed-button overlap. Preserve relevant screenshots.
+  Compare protected output, prices, forms, dates and links to the baseline.
+  Exercise a failure case when adding a guard. Do not send live leads as tests.
+- For an implementation, publish only after local checks and review. For
+  structural/generator changes reproduce the committed candidate in a clean
+  full-history checkout. Recheck upstream before pushing. If it moved, integrate
+  safely and revalidate the resulting candidate. Identify the exact artifact,
+  follow its deployment and compare live output to it. A green build alone
+  cannot prove publication. Check changed flows live. Report material gaps.
+- On interruption record public-safe progress in `docs/OPEN_TASKS.md` before
+  a planned handoff (goal, last verified step, baseline, candidate, deployed
+  SHA/run if known, remaining work and blocker). Keep private inputs out of
+  Git. On failure inspect the failed step and current production first. Retry
+  transient failures only for the still-current revision. Correct regressions
+  with a scoped forward fix or revert of the responsible change, verify again
+  and preserve intervening work. Never erase an unrelated change.
+- Close in this chat with the outcome, useful links, checks, review findings,
+  publication evidence and any remaining limitations. Distinguish a local
+  change, a pushed commit, a deployed artifact and verified live behavior.
 
 ## START HERE: Documentation Protocol
 
@@ -45,8 +97,9 @@ At every session start and after context compaction:
 9. Read relevant source data and generators.
 10. Use `docs/CODEX_CHANGELOG.md` only for chronology and prior evidence.
 
-`CLAUDE.md`, `README.md` and `HANDOFF.md` are entry points, not competing
-sources of truth. Do not rely on chat memory when repository evidence exists.
+`README.md`, `HANDOFF.md` and legacy pointers do not own active rules. Use
+repository evidence over recollection. Check dated values against the current
+checkout, especially after automatic review updates.
 
 ### Recording Standard
 
@@ -93,9 +146,8 @@ when risks or follow-ups changed. Add implementation chronology to
 - After each meaningful implementation, add a short entry to
   `docs/CODEX_CHANGELOG.md` with the commit, what changed, what
   was verified and any handoff notes.
-- For large content tasks, prefer a short task brief plus attached
-  files. Do not duplicate long multilingual copy in chat when the
-  source file can be read from disk.
+- For large content tasks, use the internal brief. Read any supplied copy
+  from disk and keep reproducible public inputs in the appropriate source.
 - Stability comes first. Design changes must be implemented in a
   way that future generated pages inherit safely, and verification
   must check that previous page families still render and link
@@ -108,9 +160,9 @@ when risks or follow-ups changed. Add implementation chronology to
   do not inspect, modify, deploy, or otherwise act on another project. First
   ask the owner whether the task should be executed and which project it
   belongs to, and proceed only after explicit confirmation.
-- The repo is a static site (HTML, CSS, JS). There is no
-  framework, no build step on the server side, no test suite.
-  GitHub Pages serves files in `main` branch root as-is.
+- The site is static HTML, CSS and JavaScript. Pages validates a specific
+  commit and publishes only the public artifact. The generators run locally.
+  Site validators and the Leads Worker tests are separate checks.
 - Editing work may be a direct source edit, a generated page-family update, or
   a combination. Inspect ownership in `docs/CONTENT_TYPES.md` before choosing.
 - After any change to `assets/main.css` or `assets/main.js`,
@@ -269,9 +321,9 @@ cron and manual trigger are defined only in that workflow.
 
 ## What this site does NOT have (do not assume)
 
-- No build step on GitHub side.
+- No server-side rendering or site regeneration in the Pages workflow.
 - No CMS.
-- No test suite.
+- No application framework test suite. Use the existing release checks.
 - No type checking.
 - No backend other than FormSubmit and the documented Cloudflare Workers.
 - No Google Analytics, Meta Pixel or Google Tag Manager runtime in repository

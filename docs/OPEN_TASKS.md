@@ -1,11 +1,16 @@
 # Open Tasks, Risks And Watchlist
 
-Last updated: 2026-11-11
+Last updated: 2026-12-22
 
 This file owns unresolved work, external dependencies and access requirements.
 Statuses use the labels defined in the `AGENTS.md` documentation protocol.
 
 ## Active Implementation
+
+2026-12-22 — Single-chat Codex transition in progress. Website baseline
+`c1319787` verified on production. Local release checks passed. Independent
+review of the final candidate, clean rebuild and publication checks pending.
+Keep website content and generated output unchanged.
 
 No active S-STAGE1-FIX work remains. Local build, browser/scope checks,
 clean-checkout reproduction, deployment and production comparison passed on
@@ -37,14 +42,14 @@ No active F-FUEL work remains. The four pages, two media uploads, link
 integrations and all requested acceptance checks are complete and verified in
 production on 2026-10-31. Evidence: [delivery record](reports/F_FUEL_REPORT.md).
 
-## Valve Pricing External Handoff
+## Valve Pricing Follow-Up
 
 - **Website completed and production-verified**, 2026-09-18:
   [S-PRICE-VALVES-FROM](reports/S_PRICE_VALVES_FROM_REPORT.md).
-- **Outside this task:** Part E of the approved delivery assigns the three GBP
-  service-description edits to the external coordinator after website delivery.
-  No GBP edit or verification is claimed here. The website is ready for that
-  separately owned handoff.
+- **Unknown:** completion of the three Google Business Profile edits from
+  Part E has not been verified. The external coordination step was **CANCELED**
+  on 2026-12-22. Do not infer completion or permission to edit an external
+  listing from the change in website workflow.
 
 ## Maintenance Readiness Follow-Up
 
@@ -151,6 +156,20 @@ some brand pages slower. Resource hints are not proof of a performance benefit;
 measure representative page families under a stated profile.
 
 ## Build And Environment Risks
+
+### Publication and access checks
+
+- **Confirmed, 2026-12-22:** Reviews run `49442606675` committed its snapshot
+  on December 15 but Pages failed to retrieve the uploaded artifact metadata.
+  December 21 run `50835565045` deployed the subsequent refresh successfully.
+  Production comparison passed on December 22. Do not replay an outdated run.
+  A no-change refresh does not repair a failed deployment.
+- GitHub Actions, repository access, public Reviews Worker and authenticated
+  read-only Leads stats were checked on December 22. Safari is available.
+  Cloudflare administration and media upload, Search Console, Google Business
+  Profile, Google Cloud and FormSubmit inbox access were not reauthenticated.
+  Recheck only when needed. No new account permissions are required for
+  ordinary site releases.
 
 ### GitHub Actions runtime notices
 
@@ -270,12 +289,9 @@ Evidence: [Google Search documentation updates](https://developers.google.com/se
 - Candidate scope: structured motorcycle/request fields, anti-spam, media
   intake and a measurable success state. Requirements need owner approval.
 
-## External Strategy Workspace Boundary
+## Historical External Workspace Boundary
 
-- Status: **confirmed owner workflow**.
-- Business strategy, SEO planning and approved multilingual copy are maintained
-  in a separate owner workspace and arrive here as explicit tasks or committed
-  source files.
-- This repository owns the website implementation and durable implementation
-  facts. Do not copy an external strategy workspace wholesale into the repo;
-  commit only approved inputs needed to reproduce the site.
+**CANCELED, 2026-12-22:** the separate external brief, media, SEO, translation
+and review handoff. The owner now works directly with Codex in one chat.
+See [operating rules](../AGENTS.md). Other projects and private archives stay
+outside scope. Only use external files identified for the website task.

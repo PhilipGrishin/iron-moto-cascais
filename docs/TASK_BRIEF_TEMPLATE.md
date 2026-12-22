@@ -1,102 +1,47 @@
-# Task Brief Template
+# Internal brief for work from chat
 
-Use this short template for large site tasks. It keeps chat context small while
-still giving the developer or Codex enough structure to execute end-to-end.
+Codex fills this in for substantial work. The owner can simply describe an
+outcome in Russian. Do not send this form to the owner or require a prepared
+prompt, four translations, a media package or a second conversation.
+Small changes need only the relevant checks. See [operating rules](../AGENTS.md).
 
-Do not paste long 4-language copy into chat when it already exists as an
-attached file. Reference the file path and let the agent read it locally.
+## Before editing
 
-## Template
+- Record the goal, latest corrections, explicit limits and baseline commit.
+- Identify the visitor, intended action, relevant search intent, existing
+  coverage and the smallest useful change. Check for duplicate pages first.
+- Identify facts and their sources, owner decisions, unknowns, available media
+  and which details can be omitted. Identify existing copy that must be exact.
+- Map affected languages, routes, source owners, integrations, discovery,
+  pricing, forms, translations, assets and protected content.
+- Define visible success, failure cases and the smallest regression checks that
+  could disprove success. Use [family ownership](CONTENT_TYPES.md) and the
+  [canonical commands](../scripts/build/README.md).
 
-```md
-Task:
-Type:
-Source copy file:
-Hero/media files:
-Languages:
-URLs:
+## Before publishing
 
-Must update:
-- source data:
-- generator:
-- nav/footer:
-- sitemap:
-- localized links:
-- schema:
-- reverse links:
-- docs:
+- Compare the complete proposed release to the baseline, including generated
+  files and new paths. Review translations, numbers, links, claims, media,
+  structured data, dates and CTA behavior against the original request.
+- Capture the relevant local checks, browser evidence and reproducibility.
+  Give the independent critic the scope, constraints, revision and evidence.
+  Record material findings, fixes and recheck outcome. Never send secrets.
+- Verify that the tested candidate is still current and contains only intended
+  changes. Record the last known good artifact for recovery.
 
-Do not change:
--
+## After publishing or when interrupted
 
-Verification:
-- local build:
-- validators:
-- deploy:
-- production URLs:
-- external/manual checks:
-```
+Keep one concise record of the candidate, actual deployment and run, live
+checks, evidence, exceptions and any remaining action. Use the canonical homes
+in AGENTS.md. On interruption record what to resume and what must not be
+repeated. Do not commit raw conversations or private business material.
 
-## Example: New Brand Page
+## Example
 
-```md
-Task: Add Yamaha service page
-Type: brand service page
-Source copy file: /Users/philipgrishin/Desktop/2026-07-01_yamaha-page_4lang.md
-Hero/media files: /Users/philipgrishin/Desktop/Yamaha_Hero.jpg
-Languages: EN, PT, RU, UK
-URLs:
-- /yamaha-service/
-- /pt/yamaha-service/
-- /ru/yamaha-service/
-- /uk/yamaha-service/
-
-Must update:
-- source data: scripts/build/brand_pages_data.py
-- generator: existing build_brand_pages.py only
-- nav/footer: Brands dropdown and footer via shared registry
-- sitemap: every supported-language URL
-- localized links: same-language links
-- schema: Service + FAQPage + BreadcrumbList
-- reverse links: other brand pages
-- docs: CODEX_CHANGELOG after implementation
-
-Do not change:
-- existing page structure outside shared brand blocks
-- approved facts, prices, model names or contacts
-
-Verification:
-- local build: brand pipeline from docs/CONTENT_TYPES.md
-- validators: validate_seo.py and validate_brand_pages.py yamaha-service
-- deploy: GitHub Pages success
-- production URLs: every supported variant returns 200 and contains the correct H1/schema
-- external/manual checks: mention if Google Rich Results UI was not run
-```
-
-## Example: Existing Copy Refresh
-
-```md
-Task: Refresh BMW text
-Type: existing brand copy update
-Source copy file: /Users/philipgrishin/Desktop/2026-07-01_bmw-refresh_4lang.md
-Hero/media files: none, unless attached
-Languages: EN, PT, RU, UK
-URLs:
-- /bmw-service/
-- /pt/bmw-service/
-- /ru/bmw-service/
-- /uk/bmw-service/
-
-Must update:
-- source data: scripts/build/brand_pages_data.py
-- schema: FAQPage text only if FAQ visible text changes
-- docs: CODEX_CHANGELOG after implementation
-
-Do not change:
-- headings, section order, CTA, schema types or navigation
-- prices, model names, technical terms unless the file explicitly says so
-
-Verification:
-- local build and brand validation
-- deploy and production checks for every supported-language URL
-```
+For a request to add a workshop service, first check whether an existing
+page already meets the need. Establish scope and price from the owner or
+canonical records. If a price is unknown, do not invent one. Draft customer
+copy, localized metadata, useful cross-links and a booking path. Reuse an
+appropriate workshop photo or prepare a suitable illustration. Verify the
+actual four-language result, lead flow without a live submission, search
+metadata and release against the original goal.

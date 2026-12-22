@@ -57,7 +57,9 @@ def validate_navigation():
         check(not any(value in raw for value in ('Stage 1 and 2','Stage 1 e 2','Stage 1 и 2','Stage 1 і 2')),f'{path}: obsolete DCF description')
         check(not any(text(h) in ('Internal links','Ligações internas','Внутренние ссылки','Внутрішні посилання') for h in soup.select('h1,h2,h3,h4,h5,h6')),f'{path}: internal editorial heading')
         # Bare 404/legacy redirects have no managed site header; thank-you pages do.
-        if not nav:continue
+        if not nav:
+            check(path == ROOT/'404.html' or (soup.main is None and soup.select_one('meta[http-equiv="refresh"]')),f'{path}: missing managed header')
+            continue
         count+=1;lang=soup.html.get('lang','en');mobile=soup.select_one('.nav-mobile')
         expected=[label_for(k,lang,fallback) for k,_,fallback in PRIMARY_NAV_LINKS]
         actual=[text(node if node.name=='a' else node.select_one('.nav-dropdown-trigger')) for node in nav.find_all(recursive=False)]

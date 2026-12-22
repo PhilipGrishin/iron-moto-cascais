@@ -1,6 +1,6 @@
 # Iron Custom Motors Website: Project State
 
-Last updated: 2026-11-11
+Last updated: 2026-12-22
 
 This is the only documentation file that owns current inventories, counts,
 deployed public identifiers and cache-bust values. Operating rules live in
@@ -8,6 +8,17 @@ deployed public identifiers and cache-bust values. Operating rules live in
 `scripts/build/README.md`.
 
 ## Status And Evidence
+
+- **Confirmed, 2026-12-22.** The owner moved website work to a single Codex
+  conversation. Follow [AGENTS.md](../AGENTS.md). Local main was five automatic
+  refresh commits behind and was fast-forwarded from `6f4aaef8` to `c1319787`.
+  Reviews run `50835565045` checked out that new SHA in the deployment job.
+  The parent run's SHA was the previous commit. A fresh comparison against
+  `c1319787` matched all 281 HTML files and 20 runtime, discovery and PDF files.
+  Last verified production sitemap SHA-256, 2026-12-22:
+  `6adfaa8d7f4298a0a8bae5d4f8f552976cd11fb018a87cefa1e3f4fcb9363d4f`.
+  These are dated observations. Verify against Git, the deployed artifact
+  and the snapshot after each automated refresh.
 
 - S-STAGE1-FIX, **deployed and production-verified**, 2026-11-11. Baseline
   `abd63a24` confirmed; implementation `de166847`, final artifact `12691a8e`,
@@ -29,7 +40,7 @@ deployed public identifiers and cache-bust values. Operating rules live in
   Git status. All 268 public pages and 26 assets matched production, local and
   live responsive checks passed, and both PT Google Rich Results tests passed.
   See [delivery record](reports/S_STAGE1_REPORT.md).
-- Last verified production `sitemap.xml` SHA-256, confirmed 2026-11-11:
+- Historical S-STAGE1-FIX production `sitemap.xml` SHA-256, 2026-11-11:
   `b0fafd3a3150a203b6edf2a62df47eec69a250be1438e1ea75d15b5dd9bf0212`.
 
 - N-DCF, **deployed and production-verified**, 2026-11-01: implementation
@@ -257,8 +268,10 @@ deployed public identifiers and cache-bust values. Operating rules live in
 | Server-side framework | None |
 | CMS | None |
 
-Pushing `main` triggers `.github/workflows/pages.yml`. GitHub does not run the
-site generators during deployment; the workflow validates and packages checked-in output.
+Normal pushes to `main` trigger `.github/workflows/pages.yml`. The Reviews job
+calls the same workflow with its newly committed revision. GitHub validates
+and packages checked-in output. The former claim that the whole repository
+root was published was inaccurate. Only the public artifact is uploaded.
 The repository was transferred to the owner's `PhilipGrishin` account on
 2026-08-24. The owner confirmed that the domain, DNS and GitHub Pages settings
 were reconfigured for the new repository and verified in production. The old
@@ -296,7 +309,8 @@ Language roots:
 - Ukrainian: `/uk/`
 
 The tyre-service family intentionally uses localized slugs. Read them from
-`build_sitemap.py` `LANG_PATHS`; do not infer them from the English slug.
+`build_sitemap.py` `CUSTOM_LOCALIZED_PATHS`. The earlier `LANG_PATHS` reference
+was incorrect (registry inspection, 2026-12-22).
 
 Registry alignment on the evidence date:
 
@@ -449,6 +463,7 @@ Localized noindex redirects, intentionally excluded from the sitemap:
 
 - `/projects/nezlamniy/` -> `/projects/unbreakable/`
 - `/projects/quanta/` -> `/projects/quanta-r/`
+- `/proekty/first/` -> `/projects/the-first/` (previously omitted from this list)
 
 The same redirect relationship exists under `/ru/`, `/uk/` and `/pt/`.
 
@@ -466,6 +481,7 @@ The same redirect relationship exists under `/ru/`, `/uk/` and `/pt/`.
 
 ### News
 
+- `/news/stage-1-ecu-remap-fixed-price/` (previously omitted from this list)
 - `/news/dcf-performance-dealer-portugal/`
 - `/news/spaniard-v-rod-2002-rebuild/`
 - `/news/workshop-bbq-party-august-2026/`
@@ -503,7 +519,9 @@ The same redirect relationship exists under `/ru/`, `/uk/` and `/pt/`.
 - The four home pages render 9 curated Google-review cards and the matching
   9 JSON-LD `Review` items from `assets/reviews-curated.json`. Their
   `AggregateRating` remains independently sourced from the Worker snapshot and
-  is **confirmed in the synchronized snapshot** as `4.9` from `34` reviews.
+  is **confirmed on 2026-12-22** as `4.9` from `37` reviews. The checked-in
+  snapshot at `c1319787`, public snapshot and live Worker agreed. The November
+  total of 34 is historical. Check the snapshot for the current total.
   Correction, 2026-11-11: the previous current count of 31 was stale; the
   baseline automated refresh `8c760d83` contains 34. Verified from the checked-in
   snapshot; S-STAGE1 does not claim a new Worker or account check.

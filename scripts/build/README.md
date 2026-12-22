@@ -117,6 +117,9 @@ module is named above or in `docs/CONTENT_TYPES.md`.
 
 | Script | What it protects | Important exclusions |
 |---|---|---|
+| `rebuild_site.sh` | ordered offline generators and the release gate, stopping on failure | media import and live refresh |
+| `pages_artifact.py` | registered public paths, tracked files, artifact membership and bytes | live HTTP and semantic correctness |
+| `verify_production.py` | selected HTTP responses against an exact clean revision | browser interaction, removed URLs and third-party media |
 | `verify_site.sh` | shared local/CI entry point for the checks below, JS syntax and Leads Worker tests | no build or external request |
 | `validate_seo.py` | snapshot/visible/structured review parity, static counters and localized form placeholders; all built HTML FormSubmit-action privacy and localized `_next` redirects; noindex thank-you exclusion; cookie-free lead runtime; sitemap files; title/meta; canonical/hreflang; JSON parsing and breadcrumbs; localized JSON-LD URLs; local assets; cache-bust presence/consistency; LCP discovery; CSS hero alignment; Blog picture preload/source alignment and viewport/DPR candidate selection; navigation/footer structure; project-menu registry membership, localized URLs and order; same-language chrome-text parity; localized links; English `llms.txt` coverage; changelog commit references | Rich Results UI; schema recommended fields; global visible FAQ parity; Product/Offer semantics; real lastmod meaning; visual rendering; external services; measured performance |
 | `validate_brand_pages.py` | brand registry and assets; checked Wave 2 source; generated variants; pricing-registry amount subset; pricing section placement/group/checklist; title/meta bounds; visible/schema FAQ parity; schema type presence; sitemap/deploy wiring; homepage and reciprocal links; forbidden brand claims | global RRT warnings; browser interaction/performance |
@@ -138,42 +141,7 @@ gate. It renders reviews from the committed snapshot without a network request
 and excludes binary media optimization.
 
 ```bash
-node scripts/build/extract_i18n.js
-python3 scripts/build/build_new_pages.py
-python3 scripts/build/build_authorized_dealer.py
-python3 scripts/build/build_stage_pages.py
-python3 scripts/build/build_brand_pages.py
-python3 scripts/build/build_legal_pages.py
-python3 scripts/build/build_news.py
-python3 scripts/build/build_blog.py
-python3 scripts/build/build_project_pages.py
-python3 scripts/build/build_pre_purchase_inspection.py
-python3 scripts/build/build_expat_hub.py
-python3 scripts/build/build_harley_hub.py
-python3 scripts/build/build_pricing.py
-python3 scripts/build/build_pricing_pdfs.py
-python3 scripts/build/build_tyre_service.py
-python3 scripts/build/build_service_custom_hubs.py
-python3 scripts/build/build_i18n.py
-python3 scripts/build/nav_patch.py
-python3 scripts/build/enhance_money_pages.py
-python3 scripts/build/localize_internal_links.py
-python3 scripts/build/build_reviews_schema.py --offline
-python3 scripts/build/add_image_dims.py
-python3 scripts/build/apply_seo_meta.py
-python3 scripts/build/build_sitemap.py
-python3 scripts/build/build_llms.py
-python3 scripts/build/validate_seo.py
-python3 scripts/build/validate_brand_pages.py
-python3 scripts/build/validate_harley_hub.py
-python3 scripts/build/validate_news.py
-python3 scripts/build/validate_authorized_dealer.py
-python3 scripts/build/validate_stage_pages.py
-python3 scripts/build/validate_service_custom_hubs.py
-python3 scripts/build/validate_w4_routing.py
-for slug in $(python3 -c "import sys; sys.path.insert(0, 'scripts/build'); from project_pages_data import PROJECT_CONFIGS; print(' '.join(sorted(PROJECT_CONFIGS)))"); do
-  python3 scripts/build/validate_project_pages.py "$slug"
-done
+bash scripts/build/rebuild_site.sh
 ```
 
 Run `git status --short` afterward. A clean clone at the current commit must
@@ -196,6 +164,112 @@ The static website uses validators; the Leads Worker has a separate test suite.
 Pages validates and publishes the triggering commit (or the exact commit
 passed by the Reviews workflow). The obsolete `deploy.sh` is a non-mutating
 notice and exits with status 1; it must never initialize or replace Git history.
+
+The SEO check compares sitemap membership, alternate targets in HTML and XML,
+the localization registry, same-site links across languages and linked files.
+The project validator accepts one slug or checks the entire registry by default.
+Review the changed URLs and semantic dates against the baseline. A previously
+incorrect date can survive a reproducible build.
+
+## Public Preview And Release
+
+Start with the project reading order. Check pending deployments, the current
+branch and local changes before synchronizing. Fast-forward only a clean,
+behind-only main. Record the synchronized baseline before editing.
+
+```bash
+git fetch origin main
+git status --short --branch
+gh run list --branch main --limit 5
+baseline="$(git rev-parse origin/main)"
+```
+
+Stage new public inputs by explicit path after review. Preview only a new
+public copy outside the checkout. The packager reads working files at tracked
+paths, including newly staged paths. Refresh the copy after changes.
+
+```bash
+preview_parent="$(mktemp -d)"
+python3 scripts/build/pages_artifact.py "$preview_parent/site"
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$preview_parent/site"
+```
+
+Use Safari at `http://127.0.0.1:8080/` and stop the server after testing.
+Never serve the repository root. Packaging includes registered pages,
+redirects, utility pages, public root files, recognized assets and pricing PDFs.
+For a new file type or public location, check the selection and test its
+presence in the output. Use `--check-only` to recheck an existing copy.
+
+Run the relevant checks above. Review the complete diff, new paths, protected
+output and visual evidence. Resolve independent review findings as described in
+[AGENTS.md](../../AGENTS.md). Stage only the intended files. Run
+`git diff --cached --check`, inspect the staged diff and commit. For changes
+requiring clean reproduction, keep the original virtual environment active and
+use a fresh full-history checkout. Stop on any failure or unexpected output.
+
+```bash
+candidate="$(git rev-parse HEAD)"
+git diff --check "$baseline" "$candidate"
+tmp="$(mktemp -d)"
+git clone --quiet --local --no-hardlinks . "$tmp/checkout"
+(
+  set -e
+  cd "$tmp/checkout"
+  test "$(git rev-parse HEAD)" = "$candidate"
+  bash scripts/build/rebuild_site.sh
+  git status --short
+  test -z "$(git status --porcelain)"
+  python3 scripts/build/pages_artifact.py "$tmp/site"
+)
+```
+
+Fetch again. Before pushing require the reviewed HEAD on main, unchanged
+upstream and no unintended changes. If upstream moved, reconcile and repeat
+affected checks. Never force-push. Identify the run for this exact revision,
+then set `run_id` to its database ID.
+
+```bash
+(
+  set -e
+  git fetch origin main
+  test "$(git branch --show-current)" = main
+  test "$(git rev-parse HEAD)" = "$candidate"
+  test "$(git rev-parse origin/main)" = "$baseline"
+  test -z "$(git status --porcelain)"
+  git push origin "${candidate}:refs/heads/main"
+)
+git ls-remote origin refs/heads/main
+gh run list --workflow pages.yml --commit "$candidate" --json databaseId,headSha,status,conclusion,url
+```
+
+```bash
+gh run watch "$run_id" --exit-status
+python3 scripts/build/verify_production.py --sha "$candidate" --base "$baseline"
+```
+
+Pages verifies the checkout and artifact before uploading. A new run does
+not cancel an active deployment. Immediately before deploying, Pages checks
+that the requested SHA is still the tip of remote main. This is a point-in-time
+check. Confirm the latest release if another push races it. Its live check
+uses `--smoke` for all homepages, discovery and runtime files plus changed
+public files since the push base (otherwise the published commit's parent).
+For Reviews inspect the nested deployment and verified artifact SHA. The
+parent run may name the preceding commit. No-change Reviews runs skip Pages.
+
+Run the full live comparison above from the clean deployed revision. It adds
+all HTML and PDFs, bypasses caches, requires HTTP 200 without redirects and
+compares bytes after undoing only observed Cloudflare email substitutions.
+`--all-files` adds all packaged media. CNAME is deployment configuration.
+Check removed or moved URLs, external resources, the normal cached URLs and
+changed visitor flows separately. A failed live check can follow a successful
+deployment. Check the actual site, latest main, logs and caching before retrying
+or preparing a scoped corrective release. Do not replay a superseded revision.
+
+Record the artifact SHA, run, checks, critique and limitations in the canonical
+project records. A follow-up commit containing only documentation of that
+release may use `[skip ci]`. Verify the remote commit and documentation diff
+and recheck the deployed artifact from its checkout. Never skip CI for
+publication changes or documentation consumed by generators.
 
 ## Shared Chrome And Translation Workflow
 
@@ -338,8 +412,8 @@ python3 scripts/build/optimize_hero_images.py photos/services/english-speaking-m
 ## Brand Page Workflow
 
 Set `SLUG` to an entry in `BRAND_CONFIG`. A new brand also requires approved
-localized source data, a nav label when needed, a deploy copy entry, and hero
-media.
+localized source data, a nav label when needed, registry membership and hero
+media. Public directories follow the sitemap registry automatically.
 
 Wave 2 metadata and FAQ copy are read from
 `content/brand_pages_w2_copy_4lang.md`; its parser enforces the approved
@@ -605,7 +679,7 @@ and records output dimensions, sizes and SHA-256. Binary imports are outside
 Full Safe Rebuild. Copy approved catalogues byte-identically; the four existing
 service price lists remain generated by `build_pricing_pdfs.py`.
 
-Run **Full Safe Rebuild**, then `bash scripts/build/verify_site.sh`. It includes
+Run **Full Safe Rebuild** including its release gate. It includes
 Stage and all affected news/pricing/dealer/contextual generators. Verify header
 widths 1200/1280/1366/1440/1536/1920 in every language and Stage at 360/768/1280.
 Stage labels are added to `i18n.json` by the extractor from the registry; the

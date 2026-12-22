@@ -17,7 +17,6 @@ python3 scripts/build/validate_authorized_dealer.py
 python3 scripts/build/validate_stage_pages.py
 python3 scripts/build/validate_service_custom_hubs.py
 python3 scripts/build/validate_w4_routing.py
-for slug in $(python3 -c "import sys; sys.path.insert(0, 'scripts/build'); from project_pages_data import PROJECT_CONFIGS; print(' '.join(sorted(PROJECT_CONFIGS)))"); do
-  python3 scripts/build/validate_project_pages.py "$slug"
-done
+python3 scripts/build/validate_project_pages.py
 git diff --check
+git diff --cached --check

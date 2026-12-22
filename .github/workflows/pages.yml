@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -53,74 +53,38 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Prepare public artifact
-        shell: bash
+      - name: Prepare and verify public artifact
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
         run: |
-          set -euo pipefail
-
-          rm -rf _site
-          mkdir -p _site
-
-          cp -R \
-            404.html \
-            CNAME \
-            index.html \
-            llms.txt \
-            robots.txt \
-            sitemap.xml \
-            about \
-            assets \
-            authorized-dealer \
-            blog \
-            bmw-service \
-            community \
-            contact \
-            cookies \
-            custom \
-            ducati-service \
-            english-speaking-motorcycle-workshop \
-            faq \
-            harley \
-            harley-custom \
-            harley-service \
-            harley-tuning \
-            honda-service \
-            motorcycle-service \
-            fuel-system-service \
-            motorcycle-tyre-service \
-            news \
-            parts \
-            photos \
-            pre-purchase-inspection \
-            pricing \
-            proekty \
-            royal-enfield-service \
-            privacy \
-            projects \
-            pt \
-            ru \
-            services \
-            suzuki-service \
-            thank-you \
-            triumph-service \
-            terms \
-            uk \
-            upgrades-tuning \
-            _site/
-
-          python - <<'PY'
-          import sys, shutil
-          sys.path.insert(0, "scripts/build")
-          from stage_pages_data import STAGE_PAGES
-          for config in STAGE_PAGES.values():
-              shutil.copytree(config["path"], "_site/" + config["path"], dirs_exist_ok=True)
-          PY
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git diff --exit-code HEAD --quiet
+          python3 scripts/build/pages_artifact.py _site
+          echo "Verified Pages artifact $EXPECTED_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+      - name: Reject a superseded release
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+        run: |
+          current="$(git ls-remote --exit-code origin refs/heads/main)"
+          if [ "${current%%[[:space:]]*}" != "$EXPECTED_SHA" ]; then
+            echo "::error::main moved. Check the latest release before retrying."
+            exit 1
+          fi
+
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Check live homes, discovery, runtime and changed public files
+        env:
+          EXPECTED_SHA: ${{ inputs.ref || github.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          base="${PUSH_BASE:-$EXPECTED_SHA^}"
+          python3 scripts/build/verify_production.py --sha "$EXPECTED_SHA" --smoke --base "$base"

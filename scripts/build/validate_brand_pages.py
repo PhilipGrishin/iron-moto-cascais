@@ -27,6 +27,7 @@ from brand_pages_data import (
 from brand_pages_w2_content import CONTENT_PATH, EXPECTED_SHA256
 from hero_images import HERO_IMAGE_FORMATS, HERO_IMAGE_WIDTHS, hero_image_slug
 from pricing_data import SEC_02, SEC_04, SECTIONS
+from pages_artifact import public_html
 
 SITE_ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = "https://ironcustommotors.com"
@@ -282,10 +283,11 @@ def check_workflow(slug: str) -> list[str]:
     workflow = SITE_ROOT / ".github" / "workflows" / "pages.yml"
     if not workflow.exists():
         return ["missing GitHub Pages workflow"]
-    text = workflow.read_text(encoding="utf-8")
-    if re.search(rf"^\s*{re.escape(slug)}\s*\\?$", text, re.MULTILINE):
-        return []
-    return [f"{slug} is not copied into the GitHub Pages artifact"]
+    if "python3 scripts/build/pages_artifact.py _site" not in workflow.read_text(encoding="utf-8"):
+        return ["Pages workflow does not use the checked public artifact"]
+    expected = public_html()
+    return [f"{slug}: {lang} missing from the Pages artifact" for lang in LANGS
+            if expected_file(slug, lang).relative_to(SITE_ROOT) not in expected]
 
 
 def check_home_brand_strip() -> list[str]:

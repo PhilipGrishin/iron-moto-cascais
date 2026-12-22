@@ -5,6 +5,36 @@ patterns. It intentionally contains no build command blocks and no current
 inventory counts. Use `docs/PROJECT_STATE.md` for current quantities and
 `scripts/build/README.md` for executable commands.
 
+## Editorial work from a chat request
+
+Codex owns the website brief, research, original copy, translations, visuals,
+technical SEO and QA. Use the goal and audience to choose between improving
+an existing page and creating one. Check related search intent, existing
+internal paths, the useful next action and how customers reach the page.
+
+- Use the owner's current request, [business facts](BUSINESS_FACTS.md),
+  maintained price registry, project records and attributable primary sources.
+  Verify changing or specialized claims before use. Record source and date
+  for material new claims. Omit unsupported claims or resolve the missing
+  decision with the owner. Never infer availability from an old plan.
+- Write for riders in natural English, European Portuguese, Russian and
+  Ukrainian. Review each version independently for meaning, local terminology,
+  tax and price qualifiers, model names, dates, links, CTA and schema parity.
+  Keep approved verbatim material exact. Preserve existing source checksums
+  until the task authorizes a revision. For new Codex-authored material, save
+  the publishable source in the usual family format and label authorship
+  honestly. A checksum records integrity, not a separate owner sign-off.
+- Prefer relevant original workshop media and registered variants. Prepare
+  original illustrations when appropriate. Keep documentary photos, factual
+  before/after evidence, partner marks and customer work authentic. Record
+  provenance, check usage rights, privacy, cropping, compression, dimensions,
+  localized ALT and responsive loading. Use the established media host for
+  video. Keep private originals and research notes outside public output.
+- For UI changes test Safari on desktop and phone layouts in affected
+  languages. Check the first screen, long text and numbers, touch targets,
+  sticky controls, menu, switcher, contact paths and media as relevant.
+  Avoid live submissions. Inspect the result visually, including after release.
+
 ## Rules For Every Indexable Family
 
 - Preserve every language registered in `build_sitemap.py` `LANGS`.
@@ -12,7 +42,8 @@ inventory counts. Use `docs/PROJECT_STATE.md` for current quantities and
   edits.
 - Register new paths in `build_sitemap.py` `PAGES`,
   `localize_internal_links.py` `LOCALIZED_PATHS`, the appropriate i18n source
-  registry, and `.github/workflows/pages.yml` when a new deploy folder exists.
+  registry and the family sources. `pages_artifact.py` derives page paths
+  from the registries. Check packaging for new kinds of static files.
 - Keep canonical, mutual hreflang, localized internal links and JSON-LD aligned.
 - Every indexable page must include at least `BreadcrumbList`.
 - Use absolute local asset paths and explicit image dimensions.
@@ -605,7 +636,7 @@ and review the binary diff deliberately.
 
 ## Task Completion
 
-Use `docs/TASK_BRIEF_TEMPLATE.md` for substantial intake. At completion:
+Codex uses `docs/TASK_BRIEF_TEMPLATE.md` internally for substantial tasks. At completion:
 
 - update `docs/PROJECT_STATE.md` only if current state changed;
 - update `docs/OPEN_TASKS.md` for new or resolved risks;

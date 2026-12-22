@@ -2,6 +2,11 @@
 
 Audit date: 2026-07-31
 
+Historical evidence. The external planning and copy handoff recorded below
+was **CANCELED** on 2026-12-22. Follow [AGENTS.md](../AGENTS.md) for the
+current single-chat workflow and [build guide](../scripts/build/README.md)
+for the current public artifact and live verification.
+
 This report records the repository and documentation audit requested in the
 FINAL consolidation task. It deliberately does not duplicate live inventory
 counts or cache-bust values. Those facts have one canonical home:

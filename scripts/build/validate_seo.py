@@ -2,7 +2,6 @@
 """Validate core static SEO invariants across sitemap URLs."""
 
 from __future__ import annotations
-from stage_pages_data import STAGE_PAGES
 
 import json
 import re
@@ -10,19 +9,17 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 from bs4 import BeautifulSoup, FeatureNotFound
 
-from brand_pages_data import BRAND_ORDER
-from blog_data import BLOG_POSTS
+from build_sitemap import DOMAIN, HREFLANG_CODES, LANGS, PAGES, url_for
 from hero_images import css_hero_preload_alignment, picture_hero_preload_alignment
 from new_pages_data import PROJECT_TILES
-from news_data import NEWS_ARTICLES
+from localize_internal_links import LOCALIZED_PATHS
 from seo_meta import robots_has_large_image_preview
 
 SITE_ROOT = Path(__file__).resolve().parents[2]
-DOMAIN = "https://ironcustommotors.com"
 OWN_HOSTS = {"ironcustommotors.com", "www.ironcustommotors.com"}
 FORMSUBMIT_ALIAS = "https://formsubmit.co/c29ab5a6818b2926388e8978888304a2"
 LEAD_EVENT_URL = "https://icm-leads.vg-ab6.workers.dev/event"
@@ -32,8 +29,6 @@ THANK_YOU_PAGES = {
     Path("ru/thank-you/index.html"): f"{DOMAIN}/ru/thank-you/",
     Path("uk/thank-you/index.html"): f"{DOMAIN}/uk/thank-you/",
 }
-LANGS = ["en", "ru", "uk", "pt"]
-HREFLANG_CODES = {"en": "en", "ru": "ru", "uk": "uk", "pt": "pt-PT"}
 TARGET_LANGS = ["ru", "uk", "pt"]
 GOOGLE_SITE_VERIFICATION = "jEDdF1jlSckwwEuSXOJCd1jvUmrEG--kgn_xfhzF3eg"
 LOCALIZED_URL_SKIP_PATH_PREFIXES = (
@@ -47,7 +42,6 @@ GLOBAL_SCHEMA_IDS = {
     f"{DOMAIN}/#website",
     f"{DOMAIN}/#yaroslav-lutytskyi",
 }
-LANG_HOME_HREFS = {"/", "/ru/", "/uk/", "/pt/"}
 LANG_HREFLANGS = {"en", "ru", "uk", "pt", "pt-PT"}
 CHROME_TEXT_REGIONS = (
     "#cookieBanner",
@@ -74,38 +68,16 @@ try:
 except FeatureNotFound:
     HTML_PARSER = "html.parser"
 
-LOCALIZED_PATHS = {
-    *["/" + config["path"] for config in STAGE_PAGES.values()],
-    "/",
-    "/motorcycle-service/",
-    "/fuel-system-service/",
-    "/parts/",
-    "/upgrades-tuning/",
-    "/custom/",
-    "/authorized-dealer/",
-    "/authorized-dealer/c-way/",
-    "/authorized-dealer/dcf-performance/",
-    "/english-speaking-motorcycle-workshop/",
-    "/pre-purchase-inspection/",
-    "/pricing/",
-    "/services/",
-    "/projects/",
-    "/about/",
-    "/community/",
-    "/contact/",
-    "/faq/",
-    "/privacy/",
-    "/cookies/",
-    "/terms/",
-    *[f"/{slug}/" for slug in BRAND_ORDER],
-    "/motorcycle-tyre-service/",
-    "/blog/",
-    *[f"/blog/{slug}/" for slug in BLOG_POSTS],
-    "/news/",
-    *[f"/news/{slug}/" for slug in NEWS_ARTICLES],
+LANG_BY_PATH = {
+    urlparse(url_for(lang, path)).path: lang
+    for path, _, _ in PAGES for lang in LANGS
 }
-for slug in (tile["slug"] for tile in PROJECT_TILES):
-    LOCALIZED_PATHS.add(f"/projects/{slug}/")
+ALTERNATES = {}
+for path, _, _ in PAGES:
+    targets = {HREFLANG_CODES[lang]: url_for(lang, path) for lang in LANGS}
+    targets["x-default"] = targets["en"]
+    for lang in LANGS:
+        ALTERNATES[url_for(lang, path)] = targets
 
 
 def srcset_refs(value: str) -> list[str]:
@@ -726,23 +698,44 @@ def check_review_output(soup, blocks: list[object], lang: str, homepage: bool) -
     return issues
 
 
-def check_internal_links(soup, lang: str) -> list[str]:
-    if lang == "en":
-        return []
+def check_internal_links(soup, lang: str, url: str) -> list[str]:
     issues = []
-    for a in soup.find_all("a", href=True):
-        href = a["href"]
-        if a.get("hreflang") in LANG_HREFLANGS:
+    for anchor in soup.find_all("a", href=True):
+        href = anchor["href"]
+        parsed = urlparse(urljoin(url, href))
+        if parsed.hostname not in OWN_HOSTS:
             continue
-        if href.startswith(("http://", "https://", "mailto:", "tel:", "#", "javascript:")):
+        path = unquote(parsed.path or "/")
+        if path.startswith(("/photos/", "/assets/", "/pricing/files/")):
+            asset = SITE_ROOT / path.lstrip("/")
+            if not asset.resolve().is_relative_to(SITE_ROOT) or not asset.is_file():
+                issues.append(f"missing linked asset {path}")
             continue
-        if href.startswith(("/assets/", "/photos/", "/pricing/files/", "/worker/")):
-            continue
-        if re.match(r"^/(ru|uk|pt)(/|$)", href):
-            continue
-        base = re.split(r"[?#]", href, maxsplit=1)[0]
-        if base in LOCALIZED_PATHS:
-            issues.append(f"localized page links to EN path {href}")
+        target = LANG_BY_PATH.get(path)
+        switch = anchor.get("hreflang")
+        if target is None:
+            issues.append(f"unregistered internal link {path}")
+        elif switch in LANG_HREFLANGS:
+            if switch not in {target, HREFLANG_CODES[target]}:
+                issues.append(f"language switch points to wrong locale {path}")
+        elif target != lang:
+            issues.append(f"{lang} page links to {target} page {path}")
+    return issues
+
+
+def check_sitemap_registry(urls: list[str]) -> list[str]:
+    issues = []
+    if LOCALIZED_PATHS != {"/" + path for path, _, _ in PAGES}:
+        issues.append("Localized paths and sitemap registry disagree")
+    if len(urls) != len(set(urls)) or set(urls) != set(ALTERNATES):
+        issues.append("Sitemap must list each registered language URL exactly once")
+    for entry in ET.parse(SITE_ROOT / "sitemap.xml").findall("{*}url"):
+        url = entry.findtext("{*}loc")
+        links = entry.findall("{http://www.w3.org/1999/xhtml}link")
+        actual = {link.get("hreflang"): link.get("href") for link in links}
+        if (len(links) != len(actual) or actual != ALTERNATES.get(url)
+                or any(link.get("rel") != "alternate" for link in links)):
+            issues.append(f"{url}: sitemap alternate target mismatch")
     return issues
 
 
@@ -1016,10 +1009,9 @@ def validate_page(url: str) -> list[str]:
         issues.append(f"expected one h1, found {h1_count}")
 
     alternates = soup.find_all("link", attrs={"rel": "alternate", "hreflang": True})
-    hreflangs = {tag.get("hreflang") for tag in alternates}
-    expected_hreflangs = set(HREFLANG_CODES.values()) | {"x-default"}
-    if hreflangs != expected_hreflangs:
-        issues.append(f"hreflang set mismatch: {sorted(hreflangs)}")
+    actual = {tag.get("hreflang"): tag.get("href") for tag in alternates}
+    if len(actual) != len(alternates) or actual != ALTERNATES.get(url):
+        issues.append("hreflang targets differ from the language registry")
 
     jsonld_blocks, jsonld_errors = parse_jsonld(soup)
     issues.extend(jsonld_errors)
@@ -1034,7 +1026,7 @@ def validate_page(url: str) -> list[str]:
 
     issues.extend(check_i18n_html_prerender(soup, lang))
     issues.extend(check_related_description_values(soup))
-    issues.extend(check_internal_links(soup, lang))
+    issues.extend(check_internal_links(soup, lang, url))
     issues.extend(check_local_assets(soup, html_path))
     issues.extend(check_asset_cache_bust_presence(soup))
     issues.extend(check_lcp_image_delivery(soup))
@@ -1125,9 +1117,10 @@ def main() -> int:
             "1280px/DPR1, 1440px/DPR1"
         )
         return 0
-    issues = []
+    issues = check_sitemap_registry(urls)
     for url in urls:
-        issues.extend(validate_page(url))
+        if url in ALTERNATES:
+            issues.extend(validate_page(url))
     issues.extend(check_llms_sitemap_coverage(urls))
     issues.extend(check_llms_summary())
     if not urls or urls[0] != DOMAIN + '/':

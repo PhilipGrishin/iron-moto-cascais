@@ -586,21 +586,23 @@ def validate_redirects() -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("slug", choices=sorted(PROJECT_CONFIGS))
+    parser.add_argument("slug", nargs="?", choices=sorted(PROJECT_CONFIGS))
     args = parser.parse_args()
-    project = load_project(args.slug)
-
-    issues = []
-    for lang in LANGS:
-        issues.extend(validate_page(args.slug, lang, project))
-    issues.extend(validate_integration(args.slug))
-    issues.extend(validate_redirects())
+    slugs = [args.slug] if args.slug else sorted(PROJECT_CONFIGS)
+    if not slugs:
+        parser.error("Empty project registry")
+    issues = validate_redirects()
+    for slug in slugs:
+        project = load_project(slug)
+        for lang in LANGS:
+            issues.extend(validate_page(slug, lang, project))
+        issues.extend(validate_integration(slug))
 
     if issues:
         print("\n".join(f"ERROR: {issue}" for issue in issues))
         sys.exit(1)
     print(
-        f"OK: {args.slug} project page passed multilingual copy, media, schema, "
+        f"OK: {len(slugs)} project(s) passed multilingual copy, media, schema, "
         "cache-bust, redirect and integration checks"
     )
 

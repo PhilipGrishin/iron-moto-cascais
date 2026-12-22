@@ -19,13 +19,17 @@ Production domain: https://ironcustommotors.com/
 
 ## Project Memory
 
+Start with [AGENTS.md](AGENTS.md). The owner gives Codex the goal in one chat.
+Codex prepares the material, coordinates independent review when needed,
+implements, tests, publishes and checks the public result.
+
 The active handoff and context-compaction memory lives in `docs/`:
 
 - `docs/PROJECT_STATE.md` — current project state, URLs, page families and recovery checklist.
 - `docs/CONTENT_TYPES.md` — repeatable page-family ownership and stable patterns.
 - `docs/CODEX_CHANGELOG.md` — compact implementation memory for recent Codex work.
 - `docs/OPEN_TASKS.md` — temporary risks, external-account checks and unresolved follow-ups.
-- `docs/TASK_BRIEF_TEMPLATE.md` — compact format for future large content tasks.
+- `docs/TASK_BRIEF_TEMPLATE.md` — internal planning aid for Codex.
 
 Read these files before relying on older chat history or the legacy
 `HANDOFF.md`.
@@ -34,8 +38,8 @@ Read these files before relying on older chat history or the legacy
 
 - Static HTML/CSS/JS, no application framework.
 - Python build scripts in `scripts/build/` regenerate pages and metadata.
-- Node.js is used only to extract the runtime `I18N` object from `assets/main.js`.
-- GitHub Pages serves the repo root.
+- Node.js extracts runtime translations and runs syntax checks and Worker tests.
+- GitHub Pages serves the verified public files selected by `pages_artifact.py`.
 - Cloudflare DNS fronts the production domain.
 - Cloudflare Worker proxies Google Places reviews so no Google Places API key is exposed in client HTML/JS.
 
@@ -64,6 +68,8 @@ Read these files before relying on older chat history or the legacy
 /                              Home
 /services/                     Services hub
 /motorcycle-service/           Service and repair landing
+/fuel-system-service/          Carburettors and fuel system
+/stage-1/                      Stage 1 ECU remap
 /parts/                        Parts and consumables landing
 /upgrades-tuning/              Upgrades and tuning landing
 /custom/                       Custom and special projects landing
@@ -93,6 +99,7 @@ Legacy noindex redirect stubs:
 ```
 /projects/nezlamniy/           Redirects to /projects/unbreakable/
 /projects/quanta/              Redirects to /projects/quanta-r/
+/proekty/first/                Redirects to /projects/the-first/
 ```
 
 ## Setup And Build
@@ -103,11 +110,8 @@ limitation of the full build is tracked in `docs/OPEN_TASKS.md`.
 
 ## Local Preview
 
-```bash
-python3 -m http.server 8080
-```
-
-Open http://localhost:8080/ in a browser.
+Use the isolated public preview in [the build guide](scripts/build/README.md#public-preview-and-release).
+Keep the repository root, Git metadata and private inputs outside the web server.
 
 ## Build Workflow
 
@@ -154,14 +158,9 @@ Do not commit real secret values.
 
 ## Deploy
 
-```bash
-git add .
-git commit -m "..."
-git push
-```
-
-GitHub Pages deploys from `main`. Cloudflare may keep cached HTML/assets for a
-short time after a push unless the cache is purged.
+Follow [Public preview and release](scripts/build/README.md#public-preview-and-release).
+Pages validates and packages a specific revision. Verify its actual production
+output after deployment, including Cloudflare cache bypass.
 
 ## Open Work
 
