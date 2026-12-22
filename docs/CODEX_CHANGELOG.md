@@ -14,6 +14,19 @@ Format:
 - Notes: ...
 ```
 
+## 2026-12-22 - Single-chat Codex delivery and release verification
+
+- Commit: `3a99e228`
+- Changed: project workflow, critic profile, continuity records, offline
+  rebuild, registry and navigation checks, verified public packaging,
+  remote revision guard and live comparisons. Public files unchanged.
+- Verified: independent recheck, negative tests, clean full-history rebuild,
+  all validators, five Worker tests and identical 1,678-file public tree.
+  Pages `50998656311` passed with 16 live responses. All 301 production
+  comparisons and 12 ordinary URL checks passed independently.
+- Notes: see [audit and limits](reports/CODEX_WORKFLOW_2026_12_22.md).
+  External account administration and live leads were outside scope.
+
 ## 2026-11-11 - Stage 1 verification corrections
 
 - Commit: `de166847`

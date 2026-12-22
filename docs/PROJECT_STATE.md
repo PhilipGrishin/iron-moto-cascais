@@ -9,6 +9,14 @@ deployed public identifiers and cache-bust values. Operating rules live in
 
 ## Status And Evidence
 
+- **Deployed and production-verified, 2026-12-22.** Codex workflow release
+  `3a99e228` passed a clean full-history rebuild, independent review and
+  [Pages run 50998656311](https://github.com/PhilipGrishin/iron-moto-cascais/actions/runs/50998656311).
+  Deployment `8750686560` identified that same revision. All 1,678 public
+  files were preserved. The hosted check matched 16 responses, the full
+  local comparison matched 301 and a separate normal-URL check matched 12.
+  See the [audit and release record](reports/CODEX_WORKFLOW_2026_12_22.md).
+
 - **Confirmed, 2026-12-22.** The owner moved website work to a single Codex
   conversation. Follow [AGENTS.md](../AGENTS.md). Local main was five automatic
   refresh commits behind and was fast-forwarded from `6f4aaef8` to `c1319787`.

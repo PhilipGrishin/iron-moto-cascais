@@ -7,10 +7,9 @@ Statuses use the labels defined in the `AGENTS.md` documentation protocol.
 
 ## Active Implementation
 
-2026-12-22 — Single-chat Codex transition in progress. Website baseline
-`c1319787` verified on production. Local release checks passed. Independent
-review of the final candidate, clean rebuild and publication checks pending.
-Keep website content and generated output unchanged.
+No active transition work remains. The single-chat Codex workflow was
+reviewed, deployed and production-verified on 2026-12-22 with unchanged
+public content. See the [audit and release record](reports/CODEX_WORKFLOW_2026_12_22.md).
 
 No active S-STAGE1-FIX work remains. Local build, browser/scope checks,
 clean-checkout reproduction, deployment and production comparison passed on
@@ -181,7 +180,15 @@ measure representative page families under a stated profile.
 - Review supported action versions and runner compatibility in a dedicated
   maintenance change. D-DCF run `41347446338` reconfirmed these notices on
   2026-11-01; S-STAGE1 run `43061911928` reconfirmed them on 2026-11-11.
-  Action versions remain unchanged.
+  Action versions remain unchanged. The Node 20 action runtime notice was
+  still present in successful run `50998656311` on 2026-12-22.
+
+### Local Python compatibility
+
+- **Confirmed, non-blocking, 2026-12-22.** The clean macOS rebuild on Python
+  3.14.6 warned about positional `maxsplit` in `localize_internal_links.py`
+  and `add_image_dims.py`. Both ran successfully. Use keyword arguments when
+  updating the generators and check for byte-identical output.
 
 
 ### Pricing PDF generator is macOS-only
